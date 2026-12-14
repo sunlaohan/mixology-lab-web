@@ -27,7 +27,7 @@ export const content = {
       intro: '查看难度、预计耗时和所需工具，按 1–4 份换算材料用量。打开制作模式，就能边看边做。',
       points: [['glass','材料自动换算'],['check','图文分步指引'],['clock','步骤内置计时']],
     },
-    journal: { label: '调酒手记', title: '从第一杯开始，慢慢找到自己的口味。', intro: '关于选方、备料和制作的小技巧。动手前，挑一篇看看。', more: '浏览全部手记', read: '阅读全文', back: '返回调酒手记' },
+    journal: { label: '调酒手记', title: '从第一杯开始，慢慢找到自己的口味。', intro: '关于选方、备料和制作的小技巧。动手前，挑一篇看看。', read: '阅读全文', close: '收起全文' },
     start: {
       label: '开始体验',
       title: '打开微信，开始调酒。',
@@ -48,7 +48,6 @@ export const content = {
         ['如何发布自己的配方？','登录后进入品鉴室的创作入口，填写配方、材料和步骤，可先保存草稿或试做，再提交审核。审核通过后公开展示。'],
       ],
     },
-    cta: { title: '今晚，调一杯自己的。', intro: '从搜配方到挑选工具、分步制作，手机里就能找到指引。' },
     scan: {
       title: '微信扫码体验',
       intro: '打开微信扫一扫，进入「调酒实验室」。',
@@ -58,7 +57,7 @@ export const content = {
       close: '关闭二维码',
     },
     supportPage: {
-      title: '帮助与反馈', intro: '遇到制作、配方发布或账号问题，可以在小程序里反馈并查看处理记录。',
+      intro: '遇到制作、配方发布或账号问题，可以在小程序里反馈并查看处理记录。',
       steps: [['打开调酒实验室','使用微信扫小程序码。'],['进入「我的」','登录后，选择「帮助与反馈」。'],['提交问题','选择反馈类型，描述遇到的问题。你可以回到这里查看反馈记录。']],
       extra: '如果无法登录，也可使用微信小程序菜单里的反馈与投诉入口。',
     },
@@ -118,7 +117,7 @@ export const content = {
       intro: 'Check difficulty, timing, and tools, then scale ingredients for one to four servings. Open mix mode when you’re ready to follow the steps.',
       points: [['glass','Scale your ingredients'],['check','Follow illustrated steps'],['clock','Use built-in timers']],
     },
-    journal: { label:'The journal', title:'Find your taste, one drink at a time.', intro:'Practical notes on choosing a recipe, getting set up, and making a good drink at home.', more:'Browse the journal', read:'Read the article', back:'Back to the journal' },
+    journal: { label:'The journal', title:'Find your taste, one drink at a time.', intro:'Practical notes on choosing a recipe, getting set up, and making a good drink at home.', read:'Read the article', close:'Close the article' },
     start: {
       label:'Get started', title:'Open WeChat and start mixing.',
       intro:'Try your first drink or build a recipe collection. Both start in the same mini program.',
@@ -138,14 +137,13 @@ export const content = {
         ['How do I publish my own recipe?','Sign in, then use the create option in the Tasting Room. Add your recipe, ingredients, and steps. You can save a draft or test it before submitting it for review.'],
       ],
     },
-    cta: { title:'Make tonight’s drink your own.', intro:'Find a recipe, get your tools ready, and follow every step on your phone.' },
     scan: {
       title:'Scan to try in WeChat', intro:'Open WeChat’s scanner to launch Mixology Lab.',
       hint:'On your phone, save the image and select it from your album in WeChat’s scanner.',
       alt:'WeChat mini program code for Mixology Lab', save:'Save the WeChat code', close:'Close the code',
     },
     supportPage: {
-      title:'Help & feedback', intro:'For questions about mixing, publishing, or your account, send feedback in the mini program and check the status there.',
+      intro:'For questions about mixing, publishing, or your account, send feedback in the mini program and check the status there.',
       steps:[['Open Mixology Lab','Scan the mini program code in WeChat.'],['Open your profile','Sign in and choose Help & feedback.'],['Send your feedback','Choose a category and describe what happened. You can return here to see your submissions.']],
       extra:'If you can’t sign in, use the feedback and complaints option in the WeChat mini program menu.',
     },

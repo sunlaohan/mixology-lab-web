@@ -21,11 +21,41 @@ document.addEventListener('keydown', (event) => {
 
 const languageLink = document.querySelector('[data-language]');
 const alternatePath = languageLink.getAttribute('href');
-function syncLanguageLink() {
-  languageLink.href = alternatePath + location.hash;
+const sectionLinks = menu.querySelectorAll('a[href*="#"]');
+
+function revealContent(target) {
+  const disclosure = target?.matches('details[data-anchor-reveal]')
+    ? target
+    : target?.querySelector(':scope > details[data-anchor-reveal]');
+  if (disclosure) disclosure.open = true;
 }
-syncLanguageLink();
-window.addEventListener('hashchange', syncLanguageLink);
+
+function syncHashNavigation() {
+  const startSection = location.hash === '#wechat' ? document.getElementById('pricing') : null;
+  if (startSection) {
+    history.replaceState(history.state, '', '#pricing');
+    startSection.scrollIntoView();
+  }
+
+  languageLink.href = alternatePath + location.hash;
+  const target = document.getElementById(location.hash.slice(1));
+  const section = target?.closest('[data-nav-section]');
+  revealContent(target);
+  for (const link of sectionLinks) {
+    if (section?.id === link.hash.slice(1)) {
+      link.setAttribute('aria-current', 'location');
+    } else {
+      link.removeAttribute('aria-current');
+    }
+  }
+}
+syncHashNavigation();
+window.addEventListener('hashchange', syncHashNavigation);
+document.addEventListener('click', (event) => {
+  if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+  const link = event.target.closest('a[href^="#"]');
+  if (link) revealContent(document.getElementById(link.hash.slice(1)));
+});
 
 const qrDialog = document.querySelector('#wechat-dialog');
 let qrTrigger;

@@ -5,6 +5,7 @@ import { extname, resolve, sep } from "node:path";
 import { pipeline } from "node:stream/promises";
 import { fileURLToPath } from "node:url";
 import { parseArgs } from "node:util";
+import { articles } from "../src/journal.mjs";
 
 const { values: { dir, port } } = parseArgs({
   options: {
@@ -17,6 +18,14 @@ const host = "127.0.0.1";
 const root = fileURLToPath(new URL("../", import.meta.url));
 const webRoot = resolve(root, dir);
 const address = `http://${host}:${port}`;
+const legacySections = new Map([
+  ["/blog", "#journal"],
+  ["/download", "#pricing"],
+  ["/contact", "#support"],
+  ["/legal/terms", "#terms"],
+  ["/legal/privacy", "#privacy"],
+  ...articles.map(({ slug }) => [`/blog/${slug}`, `#${slug}`]),
+]);
 const contentTypes = new Map([
   [".css", "text/css; charset=utf-8"],
   [".html", "text/html; charset=utf-8"],
@@ -80,6 +89,15 @@ const server = createServer(async (request, response) => {
     return;
   }
 
+  const english = pathname === "/en" || pathname.startsWith("/en/");
+  const legacyPath = (english ? pathname.slice(3) : pathname).replace(/\/+$/, "");
+  const section = legacySections.get(legacyPath);
+  if (section) {
+    const home = english ? "/en" : "/";
+    response.writeHead(308, { Location: `${home}${url.search}${section}` }).end();
+    return;
+  }
+
   try {
     const asset = await fileInfo(requested);
     if (asset) {
@@ -98,7 +116,6 @@ const server = createServer(async (request, response) => {
       return;
     }
 
-    const english = pathname === "/en" || pathname.startsWith("/en/");
     const notFound = resolve(webRoot, english ? "en/404.html" : "404.html");
     const fallback = extname(pathname) ? undefined : await fileInfo(notFound);
     if (fallback) {

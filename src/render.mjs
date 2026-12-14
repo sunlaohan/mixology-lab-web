@@ -2,6 +2,7 @@ import { content } from './content.mjs';
 import { articles } from './journal.mjs';
 
 const media = '/media/';
+const scanCode = media + 'wechat-experience.jpg';
 const svgPaths = {
   search:'<circle cx="11" cy="11" r="6"/><path d="m16 16 4 4"/>',
   glass:'<path d="M4 4h16l-8 10L4 4Zm8 10v6m-4 0h8M7 8h10"/>',
@@ -27,48 +28,47 @@ function icon(name) {
 
 function localize(language, route = '/') {
   if (language !== 'en') return route;
-  return `/en${route === '/' || route.startsWith('/#') ? route.slice(1) : route}`;
+  return route === '/' ? '/en' : '/en' + route;
 }
 
-function link(language, label, route, className = '') {
-  return `<a class="${className}" href="${localize(language, route)}">${text(label)}</a>`;
+function link(label, href, className = '') {
+  const classAttribute = className ? ` class="${className}"` : '';
+  return `<a${classAttribute} href="${href}">${text(label)}</a>`;
 }
 
 function picture(file, alt = '', className = '', eager = false) {
   return `<img class="${className}" src="${media + file}" alt="${text(alt)}" decoding="async"${eager ? '' : ' loading="lazy"'}>`;
 }
 
-function brand(language, t, { showMark = true } = {}) {
-  const mark = showMark ? picture('cocktail-glass.svg', '', 'brand-mark', true) : '';
-  return `<a href="${localize(language)}" class="brand">${mark}<span>${text(t.brand)}</span></a>`;
+function brand(language, t) {
+  return `<a href="${localize(language)}" class="brand">${picture('brand-logo.png', '', 'brand-mark', true)}<span>${text(t.brand)}</span></a>`;
 }
 
 function intro(label, title, description) {
   return `<header class="section-intro">
-    <p class="eyebrow">${text(label)}</p>
+    ${label ? `<p class="eyebrow">${text(label)}</p>` : ''}
     <h2>${text(title)}</h2>
     ${description ? `<p class="lead">${text(description)}</p>` : ''}
   </header>`;
 }
 
-function qrLink(language, caption, style = '', withIcon = false) {
-  return `<a class="pill ${style}" data-open-qr href="${localize(language, '/download')}">${withIcon ? icon('qr') : ''}${text(caption)}</a>`;
+function qrLink(caption, style) {
+  return `<a class="pill ${style}" data-open-qr href="${scanCode}" aria-haspopup="dialog" aria-controls="wechat-dialog">${text(caption)}</a>`;
 }
 
-function scanImage(t) {
-  return `<img class="scan-code" src="/media/wechat-experience.jpg" alt="${text(t.scan.alt)}" width="430" height="430">`;
-}
+function header(language, t, sectionBase) {
+  const alternate = localize(language === 'zh' ? 'en' : 'zh');
+  const menuLinks = [
+    [t.guides, '#journal'],
+    [t.access, '#pricing'],
+    [t.support, '#support'],
+  ].map(([label, target]) => link(label, sectionBase + target)).join('\n        ');
 
-function header(language, route, t) {
-  const alternate = localize(language === 'zh' ? 'en' : 'zh', route === '/404' ? '/' : route);
   return `<header class="site-header">
     <div class="wrap nav-row">
-      ${brand(language,t,{ showMark: false })}
+      ${brand(language,t)}
       <nav id="menu" aria-label="${text(t.navigation)}">
-        ${link(language,t.guides,'/blog')}
-        ${link(language,t.access,'/#pricing')}
-        ${link(language,t.trial,'/download')}
-        ${link(language,t.support,'/contact')}
+        ${menuLinks}
       </nav>
       <div class="nav-actions">
         <a class="language-switch" data-language href="${alternate}" lang="${language === 'zh' ? 'en' : 'zh-CN'}"
@@ -79,14 +79,14 @@ function header(language, route, t) {
   </header>`;
 }
 
-function footer(language, t) {
+function footer(language, t, sectionBase) {
   return `<footer class="section footer">
     <div class="wrap">
       <div class="footer-top">
         <div>${brand(language,t)}<p class="muted">${text(t.footerIntro)}</p></div>
-        <div><h2>${text(t.features)}</h2>${link(language,t.features,'/#features')}${link(language,t.access,'/#pricing')}${link(language,t.trial,'/download')}</div>
-        <div><h2>${text(t.brand)}</h2>${link(language,t.home,'/')}${link(language,t.guides,'/blog')}${link(language,t.support,'/contact')}</div>
-        <div><h2>${text(t.legal)}</h2>${link(language,t.terms,'/legal/terms')}${link(language,t.privacy,'/legal/privacy')}</div>
+        <div><h2>${text(t.features)}</h2>${link(t.features,sectionBase + '#features')}${link(t.access,sectionBase + '#pricing')}</div>
+        <div><h2>${text(t.brand)}</h2>${link(t.home,localize(language))}${link(t.guides,sectionBase + '#journal')}${link(t.support,sectionBase + '#support')}</div>
+        <div><h2>${text(t.legal)}</h2>${link(t.terms,sectionBase + '#terms')}${link(t.privacy,sectionBase + '#privacy')}</div>
       </div>
       <div class="footer-meta"><small>© 2026 ${text(t.brand)}</small><small>${text(t.responsible)}</small></div>
     </div>
@@ -102,8 +102,8 @@ function qrBubble(t) {
       <button class="dialog-close" data-close-qr type="button" aria-label="${text(t.scan.close)}">${icon('close')}</button>
       <h2 id="wechat-title">${text(t.scan.title)}</h2>
       <p class="muted">${text(t.scan.intro)}</p>
-      ${scanImage(t)}
-      <a class="save-code" href="/media/wechat-experience.jpg" download="mixology-lab-wechat.jpg">${text(t.scan.save)}</a>
+      <img class="scan-code" src="${scanCode}" alt="${text(t.scan.alt)}" width="430" height="430">
+      <a class="save-code" href="${scanCode}" download="mixology-lab-wechat.jpg">${text(t.scan.save)}</a>
       <p class="scan-hint muted">${text(t.scan.hint)}</p>
     </dialog>
   </div>`;
@@ -139,16 +139,21 @@ function phone(t, screen, className = '') {
 function journalCards(language, t) {
   return `<div class="journal-grid">${articles.map(article => {
     const copy = article[language];
-    return `<article class="journal-card">
-      <a href="${localize(language,'/blog/' + article.slug)}">
+    return `<article class="journal-card" id="${article.slug}">
         <div class="journal-image position-${article.position}">${picture(article.image)}</div>
         <div class="journal-card-copy">
           <p class="eyebrow">${text(copy.tag)}</p>
-          <h3>${text(copy.title)}</h3>
+          <h3 id="${article.slug}-title">${text(copy.title)}</h3>
           <p class="muted">${text(copy.intro)}</p>
-          <span class="read-link">${text(t.journal.read)} ${icon('arrow')}</span>
         </div>
-      </a>
+        <details class="journal-entry" name="journal" data-anchor-reveal>
+          <summary class="read-link" aria-describedby="${article.slug}-title">
+            <span class="read-open">${text(t.journal.read)}</span>
+            <span class="read-close">${text(t.journal.close)}</span>
+            ${icon('arrow')}
+          </summary>
+          <div class="reading-copy">${copy.sections.map(([heading, description]) => `<section><h4>${text(heading)}</h4><p>${text(description)}</p></section>`).join('')}</div>
+        </details>
     </article>`;
   }).join('')}</div>`;
 }
@@ -174,7 +179,7 @@ function home(language, t) {
       <p class="hero-label"><img src="/media/cocktail-glass.svg" alt="" width="18" height="18">${text(t.hero.label)}</p>
       <h1>${t.hero.title.map(line => `<span>${text(line)}</span>`).join(' ')}</h1>
       <p class="lead">${text(t.hero.intro)}</p>
-      ${qrLink(language,t.hero.action,'pill-dark')}
+      ${qrLink(t.hero.action,'pill-dark')}
     </div>
     <div class="hero-phone" aria-hidden="true">${phone(t,'browse')}</div>
   </section>
@@ -200,21 +205,20 @@ function home(language, t) {
     <div class="spotlight-art" aria-hidden="true">${phone(t,'recipe')}</div>
     <ul class="spotlight-points">${t.spotlight.points.map(([symbol,label]) => `<li>${icon(symbol)}${text(label)}</li>`).join('')}</ul>
   </section>
-  <section class="section" id="testimonials">
-    <div class="wrap">
+  <section class="section" id="journal" data-nav-section>
+    <div class="wrap" id="testimonials">
       ${intro(t.journal.label,t.journal.title,t.journal.intro)}
       ${journalCards(language,t)}
-      <div class="center">${link(language,t.journal.more,'/blog','pill pill-dark')}</div>
     </div>
   </section>
-  <section class="section start" id="pricing">
+  <section class="section start" id="pricing" data-nav-section>
     ${intro(t.start.label,t.start.title,t.start.intro)}
     <div class="start-cards">${t.start.cards.map(card => `<article class="start-card">
       <div class="start-card-top">
         <h3>${text(card.name)}</h3>
         <p class="muted">${text(card.detail)}</p>
         <div class="start-emphasis"><strong>${text(card.emphasis)}</strong><span>${text(card.caption)}</span></div>
-        ${qrLink(language,t.start.action,'pill-light')}
+        ${qrLink(t.start.action,'pill-light')}
       </div>
       <div class="start-list">
         <p>${text(card.includes)}</p>
@@ -223,92 +227,49 @@ function home(language, t) {
     </article>`).join('')}</div>
     <p class="fine-print">${text(t.start.note)}</p>
   </section>
-  ${faq(t)}
-  <section class="section">
-    <div class="wrap cta">
-      <div class="cta-copy"><h2>${text(t.cta.title)}</h2><p class="lead">${text(t.cta.intro)}</p>${qrLink(language,t.hero.action,'pill-light')}</div>
+  ${support(t)}
+  ${policies(t)}`;
+}
+
+function support(t) {
+  const copy = t.supportPage;
+  return `<section class="section" id="support" data-nav-section>
+    <div class="wrap">
+      ${intro('',t.support,copy.intro)}
+      <div class="support-steps">${copy.steps.map(([heading, description]) => `<article><h3>${text(heading)}</h3><p class="muted">${text(description)}</p></article>`).join('')}</div>
+      <p class="fine-print">${text(copy.extra)}</p>
     </div>
+    ${faq(t)}
   </section>`;
 }
 
-function download(t) {
-  return `<section class="page-hero download-hero wrap">
-    <p class="eyebrow">${text(t.trial)}</p>
-    <h1>${text(t.scan.title)}</h1><p class="lead">${text(t.scan.intro)}</p>
-    <div class="download-panel">
-      ${scanImage(t)}
-      <a class="pill pill-light" href="/media/wechat-experience.jpg" download="mixology-lab-wechat.jpg">${text(t.scan.save)}</a>
-      <p class="muted">${text(t.scan.hint)}</p>
-    </div>
+function policies(t) {
+  const entries = [['terms', t.termsPage], ['privacy', t.privacyPage]];
+  return `<section class="wrap policies" aria-label="${text(t.legal)}">
+    ${entries.map(([id, copy]) => `<details id="${id}" data-anchor-reveal>
+      <summary>${text(copy.title)}</summary>
+      <div class="reading-copy">
+        <p>${text(copy.intro)}</p>
+        ${copy.parts.map(([heading, description]) => `<section><h3>${text(heading)}</h3><p>${text(description)}</p></section>`).join('')}
+        ${link(t.support,'#support','pill pill-dark')}
+      </div>
+    </details>`).join('')}
   </section>`;
 }
 
-function contact(language,t) {
-  const support = t.supportPage;
-  return `<section class="page-hero wrap">
-    <h1>${text(support.title)}</h1><p class="lead">${text(support.intro)}</p>
-    <div class="support-steps">${support.steps.map(([heading,desc])=>`<article><h2>${text(heading)}</h2><p class="muted">${text(desc)}</p></article>`).join('')}</div>
-    ${qrLink(language,t.hero.action,'pill-light',true)}
-    <p class="fine-print">${text(support.extra)}</p>
-  </section>${faq(t)}`;
-}
-
-function blog(language,t) {
-  return `<section class="page-hero wrap"><p class="eyebrow">${text(t.journal.label)}</p>
-    <h1>${text(t.journal.title)}</h1><p class="lead">${text(t.journal.intro)}</p>
-    ${journalCards(language,t)}
-  </section>`;
-}
-
-function articlePage(language,t,article) {
-  const copy = article[language];
-  return `<article class="page-hero wrap article-page">
-    ${link(language,t.journal.back,'/blog','back-link')}
-    <p class="eyebrow">${text(copy.tag)}</p><h1>${text(copy.title)}</h1><p class="lead">${text(copy.intro)}</p>
-    <div class="article-cover position-${article.position}">${picture(article.image,'','',true)}</div>
-    <div class="prose">${copy.sections.map(([heading,description]) => `<section><h2>${text(heading)}</h2><p>${text(description)}</p></section>`).join('')}
-    ${qrLink(language,t.hero.action,'pill-light',true)}</div>
-  </article>`;
-}
-
-function policy(language,t,page) {
-  return `<article class="page-hero wrap article-page">
-    <h1>${text(page.title)}</h1><p class="lead">${text(page.intro)}</p>
-    <div class="prose">${page.parts.map(([heading,description]) => `<section><h2>${text(heading)}</h2><p>${text(description)}</p></section>`).join('')}
-    ${link(language,t.support,'/contact','pill pill-dark')}</div>
-  </article>`;
-}
-
-const routes = ['/', '/blog', '/download', '/contact', '/legal/terms', '/legal/privacy', '/404',
-  ...articles.map(article => '/blog/' + article.slug)];
+const routes = ['/', '/404'];
 export const pages = Object.keys(content).flatMap(language =>
   routes.map(route => ({ language, route, path: localize(language,route) })));
 
 export function render(language, route) {
   const t = content[language];
-  let title = t.brand;
-  let description = t.meta;
-  let body;
-  const article = articles.find(item => '/blog/' + item.slug === route);
-  if (article) {
-    title = article[language].title;
-    description = article[language].intro;
-    body = articlePage(language,t,article);
-  } else {
-    switch (route) {
-      case '/': body = home(language,t); break;
-      case '/blog': title = t.guides; body = blog(language,t); break;
-      case '/download': title = t.trial; body = download(t); break;
-      case '/contact': title = t.support; body = contact(language,t); break;
-      case '/legal/terms': title = t.termsPage.title; body = policy(language,t,t.termsPage); break;
-      case '/legal/privacy': title = t.privacyPage.title; body = policy(language,t,t.privacyPage); break;
-      default: {
-        const [heading, caption, back] = t.notFound;
-        title = heading;
-        body = `<section class="page-hero wrap"><h1>${text(heading)}</h1><p class="lead">${text(caption)}</p>${link(language,back,'/','pill pill-light')}</section>`;
-      }
-    }
-  }
+  const isHome = route === '/';
+  const homePath = localize(language);
+  const sectionBase = isHome ? '' : homePath;
+  const [heading, caption, back] = t.notFound;
+  const title = isHome ? t.brand : `${heading} · ${t.brand}`;
+  const description = isHome ? t.meta : caption;
+  const body = isHome ? home(language,t) : `<section class="page-hero wrap"><h1>${text(heading)}</h1><p class="lead">${text(caption)}</p>${link(back,homePath,'pill pill-light')}</section>`;
   return `<!doctype html>
 <html lang="${t.lang}">
 <head>
@@ -322,16 +283,16 @@ export function render(language, route) {
   <link rel="alternate" hreflang="zh-CN" href="${localize('zh',route)}">
   <link rel="alternate" hreflang="en" href="${localize('en',route)}">
   <link rel="alternate" hreflang="x-default" href="${localize('zh',route)}">
-  <link rel="icon" href="/media/cocktail-glass.svg" type="image/svg+xml">
+  <link rel="icon" href="/media/brand-logo.png" type="image/png" sizes="144x144">
   <link rel="stylesheet" href="/styles.css">
   <script defer src="/site.js"></script>
-  <title>${text(title === t.brand ? title : `${title} · ${t.brand}`)}</title>
+  <title>${text(title)}</title>
 </head>
 <body>
   <a class="skip-link" href="#content">${text(t.skip)}</a>
-  ${header(language,route,t)}
+  ${header(language,t,sectionBase)}
   <main id="content">${body}</main>
-  ${footer(language,t)}
+  ${footer(language,t,sectionBase)}
   ${qrBubble(t)}
 </body>
 </html>
